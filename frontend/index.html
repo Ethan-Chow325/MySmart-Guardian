@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ND Safety ID</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Pulse Animation for SOS */
+        @keyframes pulse-red {
+            0% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+            }
+        }
+
+        .sos-pulse {
+            animation: pulse-red 2s infinite;
+        }
+
+        /* Pulse Animation for Green Tracker */
+        @keyframes pulse-green {
+            0% {
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(34, 197, 94, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+            }
+        }
+
+        .track-pulse {
+            animation: pulse-green 2s infinite;
+        }
+
+        /* Breathing Animation for Zen Mode */
+        @keyframes breathe {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.8;
+                box-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
+            }
+
+            50% {
+                transform: scale(1.5);
+                opacity: 0.4;
+                box-shadow: 0 0 40px rgba(99, 102, 241, 0.8);
+            }
+        }
+
+        .breathe-orb {
+            animation: breathe 6s ease-in-out infinite;
+        }
+
+        /* Hide scrollbar for clean UI */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Smooth transitions */
+        .tab-content {
+            display: none;
+            height: 100%;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Bubble Selection Style */
+        .bubble-select {
+            transition: all 0.2s;
+        }
+
+        .bubble-select.selected {
+            background-color: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+            transform: scale(1.02);
+        }
+
+        /* Chat Bubbles */
+        .chat-bubble {
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-white h-screen w-screen flex flex-col font-sans text-slate-800 overflow-hidden">
+
+    <!-- MAIN CONTENT AREA (Scrollable) -->
+    <div class="flex-1 overflow-y-auto no-scrollbar relative bg-gray-50 w-full">
+
+        <!-- SCREEN 0: LOGIN / MYDIGITAL ID INTEGRATION (NEW) -->
+        <div id="view-login"
+            class="tab-content active w-full max-w-lg mx-auto p-8 flex flex-col justify-center items-center h-full bg-white relative z-50">
+
+            <!-- Malaysian Coat of Arms / Official Feel -->
+            <div class="mb-8 p-4 bg-yellow-50 rounded-full">
+                <i data-lucide="shield-check" class="w-16 h-16 text-yellow-600"></i>
+            </div>
+
+            <h1 class="text-3xl font-bold text-slate-900 mb-2 text-center">MySmart Guardian</h1>
+            <p class="text-gray-500 text-center mb-10 text-sm">
+                Neuro-inclusive Safety Identity<br>
+                <span class="text-xs text-gray-400">Integrated with National Digital ID</span>
+            </p>
+
+            <!-- The Integration Button -->
+            <button onclick="loginWithMyDigitalID(this)"
+                class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold text-lg shadow-xl active:scale-95 transition-transform flex items-center justify-center gap-3 border border-blue-700">
+                <div class="bg-white p-1 rounded">
+                    <!-- Placeholder for MyDigital ID Logo -->
+                    <i data-lucide="fingerprint" class="w-5 h-5 text-blue-600"></i>
+                </div>
+                Log in with MyDigital ID
+            </button>
+
+            <p class="mt-6 text-xs text-gray-400 text-center max-w-xs">
+                By logging in, you authorize the retrieval of your verification status and basic profile from the
+                National Registration Department (JPN).
+            </p>
+
+            <div class="mt-12 flex gap-4 opacity-50 grayscale">
+                <!-- Trust Badges -->
+                <div class="flex flex-col items-center">
+                    <i data-lucide="building-2" class="w-6 h-6 mb-1"></i>
+                    <span class="text-[10px] font-bold">JPN Verified</span>
+                </div>
+                <div class="h-8 w-px bg-gray-300"></div>
+                <div class="flex flex-col items-center">
+                    <i data-lucide="lock" class="w-6 h-6 mb-1"></i>
+                    <span class="text-[10px] font-bold">Gov Secure</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 1: SETUP (Input) -->
+        <div id="view-setup" class="tab-content w-full max-w-lg mx-auto p-5 pb-20">
+            <div class="text-center space-y-1 mt-6 mb-6">
+                <h1 class="text-2xl font-bold text-slate-900">Customize ID</h1>
+                <p class="text-gray-400 text-sm">Select your needs below.</p>
+            </div>
+
+            <div class="space-y-8">
+                <!-- Category: Triggers (Red) -->
+                <div>
+                    <h3
+                        class="text-xs font-extrabold text-red-500 uppercase tracking-widest mb-3 flex items-center gap-2">
+                        <i data-lucide="alert-circle" class="w-4 h-4"></i> Triggers (Avoid)
+                    </h3>
+                    <div class="flex flex-wrap gap-2" id="trigger-container">
+                        <button
+                            class="bubble-select border border-gray-200 bg-white px-4 py-3 rounded-xl text-sm font-semibold shadow-sm"
+                            onclick="toggleBubble(this)" data-type="trigger" data-icon="hand-metal">🚫 No Touch</button>
+                        <button
+                            class="bubble-select border border-gray-200 bg-white px-4 py-3 rounded-xl text-sm font-semibold shadow-sm"
+                            onclick="toggleBubble(this)" data-type="trigger" data-icon="volume-x">🔊 Loud
+                            Noises</button>
+                        <button
+                            class="bubble-select border border-gray-200 bg-white px-4 py-3 rounded-xl text-sm font-semibold shadow-sm"
+                            onclick="toggleBubble(this)" data-type="trigger" data-icon="lightbulb-off">💡 Flash
+                            Lights</button>
+                        <button
+                            class="bubble-select border border-gray-200 bg-white px-4 py-3 rounded-xl text-sm font-semibold shadow-sm"
+                            onclick="toggleBubble(this)" data-type="trigger" data-icon="wine">🍸 No Alcohol</button>
+                    </div>
+                    <div class="mt-3">
+                        <button onclick="toggleCustomInput('custom-trigger-input')"
+                            class="text-xs font-bold text-blue-600 flex items-center gap-1 hover:underline p-1">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i> Add Other
+                        </button>
+                        <input type="text" id="custom-trigger-input"
+                            class="hidden w-full mt-2 bg-red-50 border border-red-100 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+                            placeholder="e.g. Perfume Allergy...">
+                    </div>
+                </div>
+
+                <!-- Category: Medication (Blue) -->
+                <div>
+                    <h3
+                        class="text-xs font-extrabold text-blue-600 uppercase tracking-widest mb-3 flex items-center gap-2">
+                        <i data-lucide="pill" class="w-4 h-4"></i> Medical Profile
+                    </h3>
+                    <div class="flex flex-wrap gap-2" id="medication-container">
+                        <button
+                            class="bubble-select border border-gray-200 bg-white px-4 py-3 rounded-xl text-sm font-semibold shadow-sm"
+                            onclick="toggleBubble(this)" data-type="medication" data-icon="pill">💊 Insulin</button>
+                        <button
+                            class="bubble-select border border-gray-200 bg-white px-4 py-3 rounded-xl text-sm font-semibold shadow-sm"
+                            onclick="toggleBubble(this)" data-type="medication" data-icon="syringe">💉 Epipen</button>
+                        <button
+                            class="bubble-select border border-gray-200 bg-white px-4 py-3 rounded-xl text-sm font-semibold shadow-sm"
+                            onclick="toggleBubble(this)" data-type="medication" data-icon="alert-octagon">🚫 No Blood
+                            Thinners</button>
+                        <button
+                            class="bubble-select border border-gray-200 bg-white px-4 py-3 rounded-xl text-sm font-semibold shadow-sm"
+                            onclick="toggleBubble(this)" data-type="medication" data-icon="clock">⏰ Timed Meds</button>
+                    </div>
+                    <div class="mt-3">
+                        <button onclick="toggleCustomInput('custom-medication-input')"
+                            class="text-xs font-bold text-blue-600 flex items-center gap-1 hover:underline p-1">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i> Add Medication
+                        </button>
+                        <input type="text" id="custom-medication-input"
+                            class="hidden w-full mt-2 bg-blue-50 border border-blue-100 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder="e.g. Seizure Meds...">
+                    </div>
+                </div>
+
+                <!-- Category: Soothers (Green) -->
+                <div>
+                    <h3
+                        class="text-xs font-extrabold text-green-600 uppercase tracking-widest mb-3 flex items-center gap-2">
+                        <i data-lucide="heart" class="w-4 h-4"></i> Comforts (Do)
+                    </h3>
+                    <div class="flex flex-wrap gap-2" id="comfort-container">
+                        <button
+                            class="bubble-select border border-gray-200 bg-white px-4 py-3 rounded-xl text-sm font-semibold shadow-sm"
+                            onclick="toggleBubble(this)" data-type="comfort" data-icon="headphones">🎧
+                            Headphones</button>
+                        <button
+                            class="bubble-select border border-gray-200 bg-white px-4 py-3 rounded-xl text-sm font-semibold shadow-sm"
+                            onclick="toggleBubble(this)" data-type="comfort" data-icon="toy-brick">🧸 Fidget
+                            Toy</button>
+                        <button
+                            class="bubble-select border border-gray-200 bg-white px-4 py-3 rounded-xl text-sm font-semibold shadow-sm"
+                            onclick="toggleBubble(this)" data-type="comfort" data-icon="door-open">🚪 Quiet
+                            Room</button>
+                        <button
+                            class="bubble-select border border-gray-200 bg-white px-4 py-3 rounded-xl text-sm font-semibold shadow-sm"
+                            onclick="toggleBubble(this)" data-type="comfort" data-icon="message-square">📱 Text
+                            Me</button>
+                    </div>
+                    <div class="mt-3">
+                        <button onclick="toggleCustomInput('custom-comfort-input')"
+                            class="text-xs font-bold text-blue-600 flex items-center gap-1 hover:underline p-1">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i> Add Other
+                        </button>
+                        <input type="text" id="custom-comfort-input"
+                            class="hidden w-full mt-2 bg-green-50 border border-green-100 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                            placeholder="e.g. Weighted Blanket...">
+                    </div>
+                </div>
+
+                <!-- Category: Condition (Gray) -->
+                <div>
+                    <h3
+                        class="text-xs font-extrabold text-gray-500 uppercase tracking-widest mb-3 flex items-center gap-2">
+                        <i data-lucide="info" class="w-4 h-4"></i> Condition
+                    </h3>
+                    <div class="flex flex-wrap gap-2" id="condition-container">
+                        <button
+                            class="bubble-select border border-gray-200 bg-white px-4 py-3 rounded-xl text-sm font-semibold shadow-sm"
+                            onclick="toggleBubble(this)" data-type="condition">Autism</button>
+                        <button
+                            class="bubble-select border border-gray-200 bg-white px-4 py-3 rounded-xl text-sm font-semibold shadow-sm"
+                            onclick="toggleBubble(this)" data-type="condition">ADHD</button>
+                        <button
+                            class="bubble-select border border-gray-200 bg-white px-4 py-3 rounded-xl text-sm font-semibold shadow-sm"
+                            onclick="toggleBubble(this)" data-type="condition">Dyslexia</button>
+                        <button
+                            class="bubble-select border border-gray-200 bg-white px-4 py-3 rounded-xl text-sm font-semibold shadow-sm"
+                            onclick="toggleBubble(this)" data-type="condition">Non-Verbal</button>
+                    </div>
+                    <div class="mt-3">
+                        <button onclick="toggleCustomInput('custom-condition-input')"
+                            class="text-xs font-bold text-blue-600 flex items-center gap-1 hover:underline p-1">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i> Add Other
+                        </button>
+                        <input type="text" id="custom-condition-input"
+                            class="hidden w-full mt-2 bg-gray-100 border border-gray-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500"
+                            placeholder="e.g. Dyspraxia...">
+                    </div>
+                </div>
+
+                <div class="pt-4 pb-8">
+                    <button onclick="generateID()"
+                        class="w-full bg-slate-900 text-white py-4 rounded-2xl font-bold text-base shadow-xl active:scale-95 transition-transform flex items-center justify-center gap-2">
+                        <i data-lucide="check-circle" class="w-5 h-5"></i> Save & Generate ID
+                    </button>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- SCREEN 2: DIGITAL ID (Dynamic) -->
+        <div id="view-id" class="tab-content h-full w-full">
+            <!-- Header -->
+            <div class="bg-slate-900 text-white px-6 pb-8 pt-8 rounded-b-[2.5rem] shadow-lg z-10 relative shrink-0">
+                <div class="flex items-center gap-5 max-w-lg mx-auto">
+                    <div
+                        class="w-20 h-20 rounded-full bg-gray-300 border-4 border-white overflow-hidden shrink-0 shadow-sm relative">
+                        <!-- AVATAR LOCATION 1 -->
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=MeiLing" alt="Profile"
+                            class="w-full h-full object-cover">
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-2xl font-bold truncate">Mei Ling</h1>
+                            <!-- Verified Badge -->
+                            <i data-lucide="badge-check" class="w-5 h-5 text-blue-400 fill-blue-600"></i>
+                        </div>
+                        <p class="text-[10px] text-blue-200 mb-2 uppercase tracking-wide">MyDigital ID Verified</p>
+
+                        <!-- Dynamic Conditions Tags -->
+                        <div id="id-conditions-list" class="flex flex-wrap items-center gap-1">
+                            <span
+                                class="bg-gray-700 text-[10px] px-2 py-0.5 rounded-md font-bold uppercase text-gray-300">Set
+                                conditions in Setup</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="px-5 py-6 space-y-8 flex-1 overflow-y-auto w-full max-w-lg mx-auto no-scrollbar pb-32">
+                <!-- Red Zone -->
+                <div class="space-y-3">
+                    <h2
+                        class="text-red-600 font-extrabold text-xs uppercase tracking-widest flex items-center gap-2 border-b border-red-100 pb-2">
+                        <i data-lucide="alert-triangle" class="w-4 h-4"></i> Critical Warnings
+                    </h2>
+                    <div id="id-triggers-list" class="space-y-3">
+                        <p class="text-sm text-gray-400 italic pl-1">None selected.</p>
+                    </div>
+                </div>
+
+                <!-- Blue Zone (Medical Info) -->
+                <div class="space-y-3">
+                    <h2
+                        class="text-blue-600 font-extrabold text-xs uppercase tracking-widest flex items-center gap-2 border-b border-blue-100 pb-2">
+                        <i data-lucide="file-heart" class="w-4 h-4"></i> Medical Information
+                    </h2>
+                    <div id="id-medication-list" class="space-y-3">
+                        <p class="text-sm text-gray-400 italic pl-1">No medication info.</p>
+                    </div>
+                </div>
+
+                <!-- Green Zone -->
+                <div class="space-y-3">
+                    <h2
+                        class="text-green-600 font-extrabold text-xs uppercase tracking-widest flex items-center gap-2 border-b border-green-100 pb-2">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i> Safe Actions
+                    </h2>
+                    <div id="id-comforts-list" class="space-y-3">
+                        <p class="text-sm text-gray-400 italic pl-1">None selected.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SOS Button (Fixed at bottom center) -->
+            <div class="absolute bottom-6 left-0 right-0 px-5 max-w-lg mx-auto z-20">
+                <button onclick="triggerPanic()"
+                    class="w-full bg-red-600 text-white rounded-full px-6 py-4 font-bold flex items-center justify-center gap-3 shadow-2xl sos-pulse active:scale-95 transition-transform text-base">
+                    <i data-lucide="shield-alert" class="w-6 h-6"></i>
+                    PANIC / HELP ME
+                </button>
+            </div>
+        </div>
+
+
+        <!-- SCREEN 3: COMMUNICATE -->
+        <div id="view-speak" class="tab-content h-full w-full flex-col">
+
+            <!-- TOP HALF: OUTSIDER (Fixed Height) -->
+            <div
+                class="h-[40%] bg-slate-900 text-white p-6 flex flex-col justify-between rounded-b-[2.5rem] shadow-lg z-10 shrink-0">
+                <div class="flex justify-between items-start opacity-50 max-w-lg mx-auto w-full">
+                    <span class="text-xs font-bold uppercase tracking-widest">Responder (Their Voice)</span>
+                    <i data-lucide="ear" class="w-5 h-5"></i>
+                </div>
+
+                <div id="ai-output-display"
+                    class="text-xl font-medium text-center leading-snug text-blue-100 px-4 max-w-lg mx-auto w-full">
+                    (Tap buttons below to speak)
+                </div>
+
+                <div class="flex justify-center mt-2 w-full max-w-lg mx-auto">
+                    <button onclick="simulateListening()"
+                        class="bg-blue-600 text-white w-full py-4 rounded-xl flex items-center justify-center gap-2 font-bold active:scale-95 transition-transform shadow-lg border border-slate-700 text-base">
+                        <i data-lucide="mic" class="w-5 h-5"></i>
+                        <span>Tap & Speak to Me</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- BOTTOM HALF: USER (Flex grow) -->
+            <div class="flex-1 bg-white p-5 flex flex-col overflow-y-auto no-scrollbar w-full max-w-lg mx-auto">
+                <div id="ai-input-display" class="flex-1 flex items-center justify-center mb-4 min-h-[80px]">
+                    <p class="text-gray-300 text-sm text-center italic">Their response will appear here...</p>
+                </div>
+
+                <div class="mb-3 text-xs font-bold text-gray-400 uppercase tracking-wider">My Voice (Tap to Speak)</div>
+
+                <!-- Quick Phrases Grid -->
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                    <button onclick="aiSpeak('Good', 'I am good. I understand.')"
+                        class="bg-green-50 p-4 rounded-xl border border-green-100 flex items-center gap-3 active:scale-95 transition-transform text-left">
+                        <div class="bg-white p-2 rounded-full shadow-sm text-green-500 shrink-0"><i
+                                data-lucide="thumbs-up" class="w-5 h-5"></i></div>
+                        <span class="font-bold text-sm text-slate-700">Good</span>
+                    </button>
+                    <button onclick="aiSpeak('No', 'No. I am not comfortable.')"
+                        class="bg-gray-100 p-4 rounded-xl border border-gray-200 flex items-center gap-3 active:scale-95 transition-transform text-left">
+                        <div class="bg-white p-2 rounded-full shadow-sm text-gray-500 shrink-0"><i
+                                data-lucide="thumbs-down" class="w-5 h-5"></i></div>
+                        <span class="font-bold text-sm text-slate-700">No</span>
+                    </button>
+                    <button onclick="aiSpeak('Help', 'I need help. Contact caregiver.')"
+                        class="bg-red-50 p-4 rounded-xl border border-red-100 flex items-center gap-3 active:scale-95 transition-transform text-left">
+                        <div class="bg-white p-2 rounded-full shadow-sm text-red-500 shrink-0"><i
+                                data-lucide="badge-help" class="w-5 h-5"></i></div>
+                        <span class="font-bold text-sm text-slate-700">Help</span>
+                    </button>
+                    <button onclick="aiSpeak('Overwhelmed', 'I am overwhelmed. Give space.')"
+                        class="bg-orange-50 p-4 rounded-xl border border-orange-100 flex items-center gap-3 active:scale-95 transition-transform text-left">
+                        <div class="bg-white p-2 rounded-full shadow-sm text-orange-500 shrink-0"><i
+                                data-lucide="zap-off" class="w-5 h-5"></i></div>
+                        <span class="font-bold text-sm text-slate-700">Panic</span>
+                    </button>
+                </div>
+
+                <!-- Type Input -->
+                <div class="flex gap-2 pb-2">
+                    <input type="text" id="tts-input" placeholder="Type request..."
+                        class="flex-1 bg-gray-100 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 text-slate-800 text-sm">
+                    <button onclick="speakInput()"
+                        class="bg-slate-900 text-white rounded-xl px-5 flex items-center justify-center shadow-lg active:scale-90 transition-transform">
+                        <i data-lucide="volume-2" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 4: TRACKER -->
+        <div id="view-track" class="tab-content h-full flex-col relative hidden w-full">
+            <!-- Map Background -->
+            <div class="absolute inset-0 bg-blue-50 z-0 opacity-50 overflow-hidden">
+                <div class="absolute top-20 left-10 w-32 h-32 bg-blue-100 rounded-full"></div>
+                <div class="absolute bottom-40 right-10 w-64 h-64 bg-blue-100 rounded-full"></div>
+                <div class="w-full h-full grid grid-cols-6 grid-rows-6 opacity-20">
+                    <div class="border-r border-b border-gray-300"></div>
+                    <div class="border-r border-b border-gray-300"></div>
+                    <div class="border-r border-b border-gray-300"></div>
+                    <div class="border-r border-b border-gray-300"></div>
+                    <div class="border-r border-b border-gray-300"></div>
+                    <div class="border-r border-b border-gray-300"></div>
+                    <div class="border-r border-b border-gray-300"></div>
+                    <div class="border-r border-b border-gray-300"></div>
+                    <div class="border-r border-b border-gray-300"></div>
+                    <div class="border-r border-b border-gray-300"></div>
+                    <div class="border-r border-b border-gray-300"></div>
+                    <div class="border-r border-b border-gray-300"></div>
+                    <div class="border-r border-b border-gray-300"></div>
+                    <div class="border-r border-b border-gray-300"></div>
+                    <div class="border-r border-b border-gray-300"></div>
+                    <div class="border-r border-b border-gray-300"></div>
+                    <div class="border-r border-b border-gray-300"></div>
+                    <div class="border-r border-b border-gray-300"></div>
+                    <div class="border-r border-b border-gray-300"></div>
+                    <div class="border-r border-b border-gray-300"></div>
+                    <div class="border-r border-b border-gray-300"></div>
+                    <div class="border-r border-b border-gray-300"></div>
+                    <div class="border-r border-b border-gray-300"></div>
+                    <div class="border-r border-b border-gray-300"></div>
+                </div>
+            </div>
+
+            <!-- Tracking UI Overlay -->
+            <div class="z-10 flex flex-col h-full p-6 w-full max-w-lg mx-auto">
+                <h1 class="text-2xl font-bold text-slate-900 mb-6">Safety Tracker</h1>
+
+                <!-- Status Card -->
+                <div
+                    class="bg-white rounded-2xl p-5 shadow-lg border border-gray-100 mb-6 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Status</p>
+                        <p class="text-green-600 font-bold text-base flex items-center gap-2">
+                            <span class="w-3 h-3 bg-green-500 rounded-full track-pulse"></span>
+                            Live Sharing
+                        </p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Accuracy</p>
+                        <p class="text-slate-700 font-bold text-base">High (5m)</p>
+                    </div>
+                </div>
+
+                <!-- Map Pin Visual -->
+                <div class="flex-1 flex items-center justify-center relative">
+                    <div class="w-56 h-56 bg-blue-100/50 rounded-full flex items-center justify-center track-pulse">
+                        <div class="bg-white p-4 rounded-full shadow-xl border-4 border-white relative">
+                            <!-- AVATAR LOCATION 2 -->
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=MeiLing" alt="Me"
+                                class="w-16 h-16 rounded-full bg-gray-100">
+                            <div
+                                class="absolute -bottom-2 -right-2 bg-green-500 text-white p-1.5 rounded-full border-2 border-white">
+                                <i data-lucide="navigation" class="w-4 h-4 fill-current"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div
+                        class="absolute bottom-6 bg-white/90 backdrop-blur px-4 py-2 rounded-full text-xs font-medium text-gray-500 shadow-sm border border-gray-200">
+                        <i data-lucide="map-pin" class="w-3 h-3 inline mr-1 text-red-500"></i> KLIA Terminal 1, Gate C
+                    </div>
+                </div>
+
+                <!-- Shared With List -->
+                <div class="bg-white rounded-2xl p-5 shadow-lg border border-gray-100 mt-6">
+                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Visible To (24/7)</p>
+                    <div class="flex items-center gap-3 mb-3">
+                        <div
+                            class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 font-bold text-sm">
+                            M</div>
+                        <div>
+                            <p class="text-sm font-bold text-slate-800">Mom (Caregiver)</p>
+                            <p class="text-xs text-green-600">Online • Watching now</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center text-orange-600 font-bold text-sm">
+                            D</div>
+                        <div>
+                            <p class="text-sm font-bold text-slate-800">Dr. Tan (Primary)</p>
+                            <p class="text-xs text-gray-400">Last seen 2h ago</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Manual Send Button -->
+                <button onclick="sendLocation(this)"
+                    class="w-full bg-slate-900 text-white rounded-xl py-4 font-bold flex items-center justify-center gap-2 shadow-xl active:scale-95 transition-transform mt-6 text-base">
+                    <i data-lucide="send" class="w-5 h-5"></i>
+                    Send Location Now
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN 5: ZEN MODE (GIMMICK) -->
+        <div id="view-calm" class="tab-content h-full w-full flex-col bg-slate-900 text-white hidden">
+            <!-- Calm Content -->
+            <div class="flex-1 flex flex-col items-center justify-center relative overflow-hidden">
+                <!-- Background Gradients -->
+                <div class="absolute top-0 left-0 w-64 h-64 bg-indigo-500 rounded-full blur-[100px] opacity-20"></div>
+                <div class="absolute bottom-0 right-0 w-64 h-64 bg-purple-500 rounded-full blur-[100px] opacity-20">
+                </div>
+
+                <div class="z-10 text-center mb-10">
+                    <h2 class="text-2xl font-bold mb-1">Zen Mode</h2>
+                    <p class="text-indigo-200 text-sm">Follow the light to breathe</p>
+                </div>
+
+                <!-- Breathing Orb -->
+                <div
+                    class="w-48 h-48 bg-indigo-500 rounded-full blur-xl breathe-orb mb-12 flex items-center justify-center relative">
+                    <div class="w-32 h-32 bg-white/20 rounded-full backdrop-blur-sm flex items-center justify-center">
+                        <span class="text-sm font-medium tracking-widest text-white animate-pulse">BREATHE</span>
+                    </div>
+                </div>
+
+                <!-- Fidget Button (Pop It) -->
+                <button onclick="popBubble(this)"
+                    class="mt-8 bg-white/10 border border-white/20 px-8 py-4 rounded-2xl active:scale-95 transition-all hover:bg-white/20">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="fingerprint" class="w-6 h-6 text-indigo-300"></i>
+                        <span class="font-bold text-lg">Pop for Calm</span>
+                    </div>
+                </button>
+                <div id="pop-feedback" class="h-6 mt-2 text-indigo-300 text-xs font-bold opacity-0 transition-opacity">
+                    Pop! Good job.
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- BOTTOM NAVIGATION (Fixed) -->
+    <div class="bg-white border-t border-gray-200 px-2 py-4 flex justify-between items-center z-50 shrink-0 w-full"
+        id="main-nav" style="display: none;">
+        <div class="max-w-lg mx-auto w-full flex justify-between">
+            <button onclick="switchTab('view-setup')"
+                class="nav-btn flex flex-col items-center gap-1 text-blue-600 transition-colors w-1/5 group">
+                <i data-lucide="settings-2" class="w-6 h-6 group-hover:scale-110 transition-transform"></i>
+                <span class="text-[9px] font-bold uppercase tracking-wide">Setup</span>
+            </button>
+            <button onclick="switchTab('view-id')"
+                class="nav-btn flex flex-col items-center gap-1 text-gray-400 hover:text-blue-600 transition-colors w-1/5 group">
+                <i data-lucide="qr-code" class="w-6 h-6 group-hover:scale-110 transition-transform"></i>
+                <span class="text-[9px] font-bold uppercase tracking-wide">ID</span>
+            </button>
+            <button onclick="switchTab('view-track')"
+                class="nav-btn flex flex-col items-center gap-1 text-gray-400 hover:text-blue-600 transition-colors w-1/5 group">
+                <i data-lucide="map" class="w-6 h-6 group-hover:scale-110 transition-transform"></i>
+                <span class="text-[9px] font-bold uppercase tracking-wide">Track</span>
+            </button>
+            <button onclick="switchTab('view-speak')"
+                class="nav-btn flex flex-col items-center gap-1 text-gray-400 hover:text-blue-600 transition-colors w-1/5 group">
+                <i data-lucide="message-square-dot" class="w-6 h-6 group-hover:scale-110 transition-transform"></i>
+                <span class="text-[9px] font-bold uppercase tracking-wide">Speak</span>
+            </button>
+            <button onclick="switchTab('view-calm')"
+                class="nav-btn flex flex-col items-center gap-1 text-gray-400 hover:text-purple-600 transition-colors w-1/5 group">
+                <i data-lucide="moon" class="w-6 h-6 group-hover:scale-110 transition-transform"></i>
+                <span class="text-[9px] font-bold uppercase tracking-wide">Zen</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Panic Success Modal -->
+    <div id="panic-modal"
+        class="fixed inset-0 bg-black/80 z-[60] hidden flex items-center justify-center p-6 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl transform transition-all scale-95 opacity-0"
+            id="panic-modal-content">
+            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i data-lucide="check" class="w-10 h-10 text-green-600"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-slate-900 mb-2">Help is on the way!</h2>
+            <div class="space-y-3 mb-6">
+                <p class="text-gray-600">Alert Sent Successfully.</p>
+                <div class="bg-gray-50 p-4 rounded-xl text-left border border-gray-100 text-sm">
+                    <p class="flex items-center gap-2 mb-2"><i data-lucide="check-circle-2"
+                            class="w-4 h-4 text-green-500"></i> Caretaker Informed</p>
+                    <p class="flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-green-500"></i>
+                        Location Shared</p>
+                </div>
+            </div>
+            <button onclick="closePanicModal()"
+                class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold text-lg active:scale-95 transition-transform">
+                Okay
+            </button>
+        </div>
+    </div>
+
+    <!-- Location Success Modal -->
+    <div id="location-modal"
+        class="fixed inset-0 bg-black/80 z-[60] hidden flex items-center justify-center p-6 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl transform transition-all scale-95 opacity-0"
+            id="location-modal-content">
+            <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i data-lucide="map-pin" class="w-10 h-10 text-blue-600"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-slate-900 mb-2">Location Updated</h2>
+            <div class="space-y-3 mb-6">
+                <p class="text-gray-600">Live coordinates sent.</p>
+                <div class="bg-gray-50 p-4 rounded-xl text-left border border-gray-100 text-sm">
+                    <p class="flex items-center gap-2 mb-2"><i data-lucide="users" class="w-4 h-4 text-blue-500"></i>
+                        Caretakers Notified</p>
+                    <p class="flex items-center gap-2"><i data-lucide="clock" class="w-4 h-4 text-blue-500"></i> Just
+                        now</p>
+                </div>
+            </div>
+            <button onclick="closeLocationModal()"
+                class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold text-lg active:scale-95 transition-transform">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // 1. LOGIN LOGIC (NEW)
+        function loginWithMyDigitalID(btn) {
+            const originalText = btn.innerHTML;
+
+            // Loading State
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Verifying...`;
+            btn.classList.add('opacity-80', 'cursor-not-allowed');
+            lucide.createIcons();
+
+            // Simulate API Call to National Registration Dept (JPN)
+            setTimeout(() => {
+                // Success
+                btn.className = "w-full bg-green-600 text-white py-4 rounded-2xl font-bold text-lg shadow-xl flex items-center justify-center gap-3";
+                btn.innerHTML = `<i data-lucide="check-circle" class="w-5 h-5"></i> Verified`;
+                lucide.createIcons();
+
+                // Transition to Setup
+                setTimeout(() => {
+                    document.getElementById('view-login').classList.remove('active');
+                    document.getElementById('view-setup').classList.add('active');
+                    document.getElementById('main-nav').style.display = 'flex'; // Show nav bar
+                }, 1000);
+            }, 1500);
+        }
+
+        // 2. Navigation Logic
+        function switchTab(viewId) {
+            // Hide all
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('active');
+                el.classList.add('hidden');
+            });
+            // Show selected
+            const selected = document.getElementById(viewId);
+            selected.classList.remove('hidden');
+            selected.classList.add('active');
+
+            // Reset nav colors
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-blue-600');
+                btn.classList.remove('text-purple-600'); // Reset Purple too
+                btn.classList.add('text-gray-400');
+            });
+
+            // Highlight active nav
+            const btns = document.querySelectorAll('.nav-btn');
+            if (viewId === 'view-setup') btns[0].classList.replace('text-gray-400', 'text-blue-600');
+            if (viewId === 'view-id') btns[1].classList.replace('text-gray-400', 'text-blue-600');
+            if (viewId === 'view-track') btns[2].classList.replace('text-gray-400', 'text-blue-600');
+            if (viewId === 'view-speak') btns[3].classList.replace('text-gray-400', 'text-blue-600');
+            if (viewId === 'view-calm') btns[4].classList.replace('text-gray-400', 'text-purple-600'); // Different color for Zen
+        }
+
+        // 3. Bubble Logic
+        function toggleBubble(btn) {
+            btn.classList.toggle('selected');
+        }
+
+        function toggleCustomInput(id) {
+            const input = document.getElementById(id);
+            input.classList.toggle('hidden');
+            if (!input.classList.contains('hidden')) {
+                input.focus();
+            }
+        }
+
+        // 4. GENERATE ID LOGIC
+        function generateID() {
+            // Conditions
+            const condContainer = document.getElementById('id-conditions-list');
+            condContainer.innerHTML = '';
+
+            const addTag = (text, isCustom = false) => {
+                const tag = document.createElement('span');
+                tag.className = isCustom
+                    ? 'bg-indigo-600 text-[10px] px-2 py-0.5 rounded-md font-bold uppercase text-white'
+                    : 'bg-blue-600 text-[10px] px-2 py-0.5 rounded-md font-bold uppercase text-white';
+                tag.innerText = text;
+                condContainer.appendChild(tag);
+            }
+
+            document.querySelectorAll('#condition-container .selected').forEach(btn => addTag(btn.innerText));
+            const customCond = document.getElementById('custom-condition-input').value;
+            if (customCond) addTag(customCond, true);
+
+            if (condContainer.innerHTML === '') condContainer.innerHTML = '<span class="text-xs text-gray-500 italic">No conditions set</span>';
+
+            // Lists Logic
+            const populateList = (sourceId, targetId, customInputId, bgClass, textClass, subText, iconName, colorClass) => {
+                const container = document.getElementById(targetId);
+                container.innerHTML = '';
+
+                const createItem = (text) => {
+                    const div = document.createElement('div');
+                    div.className = `flex items-center gap-3 p-3 ${bgClass} rounded-xl border border-opacity-50`;
+                    div.innerHTML = `
+                        <i data-lucide="${iconName}" class="w-5 h-5 ${colorClass}"></i>
+                        <div>
+                            <h3 class="${textClass} font-bold text-sm uppercase">${text}</h3>
+                            <p class="${textClass} text-[10px] opacity-70">${subText}</p>
+                        </div>
+                    `;
+                    container.appendChild(div);
+                };
+
+                document.querySelectorAll(`#${sourceId} .selected`).forEach(btn => {
+                    // Remove emojis for ID card
+                    const cleanText = btn.innerText.replace(/^[^\w\s]+/, '').trim();
+                    createItem(cleanText);
+                });
+                const customVal = document.getElementById(customInputId).value;
+                if (customVal) createItem(customVal);
+
+                if (container.innerHTML === '') container.innerHTML = '<p class="text-xs text-gray-400 italic pl-1">None selected.</p>';
+            };
+
+            // Triggers (Red)
+            populateList('trigger-container', 'id-triggers-list', 'custom-trigger-input', 'bg-red-50 border-red-100', 'text-red-700', 'Do Not / Warning', 'alert-circle', 'text-red-600');
+
+            // Medication (Blue)
+            populateList('medication-container', 'id-medication-list', 'custom-medication-input', 'bg-blue-50 border-blue-100', 'text-blue-800', 'Medical Profile', 'pill', 'text-blue-600');
+
+            // Comforts (Green)
+            populateList('comfort-container', 'id-comforts-list', 'custom-comfort-input', 'bg-green-50 border-green-100', 'text-green-800', 'Recommended Action', 'check-circle-2', 'text-green-600');
+
+            lucide.createIcons();
+            switchTab('view-id');
+        }
+
+        // 5. SPEECH LOGIC
+        function aiSpeak(shortText, fullSentence) {
+            const outputDisplay = document.getElementById('ai-output-display');
+            outputDisplay.innerText = `"${fullSentence}"`;
+            outputDisplay.classList.remove('chat-bubble');
+            void outputDisplay.offsetWidth;
+            outputDisplay.classList.add('chat-bubble');
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(fullSentence);
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function speakInput() {
+            const input = document.getElementById('tts-input');
+            if (input.value) {
+                aiSpeak('Custom', input.value);
+                input.value = '';
+            }
+        }
+
+        function simulateListening() {
+            const inputDisplay = document.getElementById('ai-input-display');
+            inputDisplay.innerHTML = `<div class="flex flex-col items-center gap-2 text-blue-500 animate-pulse"><i data-lucide="mic" class="w-6 h-6"></i><span class="font-bold text-xs">Listening...</span></div>`;
+            lucide.createIcons();
+
+            setTimeout(() => {
+                inputDisplay.innerHTML = `
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center chat-bubble w-full shadow-sm">
+                        <div class="flex justify-center mb-1"><i data-lucide="message-circle" class="w-5 h-5 text-blue-600"></i></div>
+                        <h3 class="text-sm font-bold text-slate-800">"Are you okay?"</h3>
+                        <p class="text-[10px] text-gray-500 mt-1">Asking if you are fine.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+            }, 1500);
+        }
+
+        // 6. SEND LOCATION ANIMATION
+        function sendLocation(btn) {
+            // Save original state to revert later
+            const originalText = btn.innerHTML;
+            const originalClass = btn.className;
+
+            // 1. Loading State
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Sending...`;
+            btn.disabled = true;
+            btn.classList.add('opacity-75', 'cursor-not-allowed');
+            lucide.createIcons(); // Refresh icons
+
+            // 2. Success State (after 1.5s delay)
+            setTimeout(() => {
+                // Show Location Success Modal
+                const modal = document.getElementById('location-modal');
+                const content = document.getElementById('location-modal-content');
+
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    content.classList.remove('scale-95', 'opacity-0');
+                    content.classList.add('scale-100', 'opacity-100');
+                }, 10);
+
+                // Reset Button
+                btn.className = originalClass;
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                btn.classList.remove('opacity-75', 'cursor-not-allowed');
+                lucide.createIcons();
+            }, 1500);
+        }
+
+        function closeLocationModal() {
+            const modal = document.getElementById('location-modal');
+            const content = document.getElementById('location-modal-content');
+
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // 7. PANIC MODAL LOGIC
+        function triggerPanic() {
+            const modal = document.getElementById('panic-modal');
+            const content = document.getElementById('panic-modal-content');
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+            lucide.createIcons();
+        }
+
+        function closePanicModal() {
+            const modal = document.getElementById('panic-modal');
+            const content = document.getElementById('panic-modal-content');
+
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // 8. ZEN MODE POP LOGIC
+        function popBubble(btn) {
+            const feedback = document.getElementById('pop-feedback');
+
+            // Haptic/Visual Feedback
+            btn.classList.add('scale-90');
+            setTimeout(() => btn.classList.remove('scale-90'), 100);
+
+            feedback.style.opacity = '1';
+            setTimeout(() => feedback.style.opacity = '0', 1000);
+        }
+    </script>
+</body>
+
+</html>
